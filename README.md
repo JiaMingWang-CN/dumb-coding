@@ -2,7 +2,7 @@
 
 > **承认人和 AI 都会犯傻：在写第一行代码之前，先把话问明白、把图纸画死。**
 
-`dumb-coding` 是一个受 [superpowers](https://github.com/obra/superpowers) 启发、结合真实 AI 编程踩坑经验重构而成的 **Agent Skills 套件**。针对 AI 极其擅长“听半句话就开始自信瞎写三百行”以及人类提需求时常常“以为自己说清楚了、其实边界全没想”的双向痛点，将流程拆分为两个独立可直接调用、自带强硬门禁的技能：**先 `/ask-spec` 对齐并锁定 Spec，再 `/ask-spec-plan` 锁死工程蓝图**。
+`dumb-coding` 是一个融合 [superpowers](https://github.com/obra/superpowers) 与 [mattpocock/skills](https://github.com/mattpocock/skills) 工程思想、结合真实 AI 编程踩坑经验重构而成的 **Agent Skills 套件**。针对 AI 极其擅长“听半句话就开始自信瞎写三百行”以及人类提需求时常常“以为自己说清楚了、其实边界全没想”的双向痛点，将流程拆分为两个独立可直接调用、自带强硬门禁的技能：**先 `/ask-spec` 对齐并锁定 Spec，再 `/ask-spec-plan` 锁死工程蓝图**。
 
 ---
 
@@ -10,9 +10,9 @@
 
 常规 Vibe Coding 默认模型和人都足够聪明；`dumb-coding` 假定只要不设防呆护栏，两边早晚都会翻车：
 
-- **防 AI 盲问与臆造 API**：开口提问和拆解任务前强制先查代码库、调用链与依赖锁文件（Ground Before Asking），仓库里能查到的事实绝不反问用户。
-- **防隐含边界与“暗度陈仓”默认**：用单步结构化提问挖出真实动机（Why）、非目标与反目标（Anti-Goals），所有 AI 自行拍板的工程默认（Builder Calls）必须显式亮明。
-- **防 Plan 沦为“比源码还长的代码抄本”**：`/ask-spec-plan` 只锁定实现者无法独自决定的精确工程决策（文件边界、跨任务 `Interfaces` 契约、TDD 断言、前 5 类隐含故障模式 `Review Focus`），把具体函数体留给执行者。
+- **防 AI 盲问与臆造 API**：开口前先查代码调用链、域词汇/ADR、测试先例与依赖锁文件（Ground Before Asking），事实归 Agent、决策归用户。
+- **防隐含边界与过早收敛**：按**决策树前沿（Design Tree Frontier）**推进追问直至前沿清空，显式亮明所有工程默认（Builder Calls），并在 Spec 阶段就锁定**测试接缝（Testing Seams）**与接口深度方案。
+- **防水平切分与假测试抄本**：`/ask-spec-plan` 以 **Tracer Bullet 垂直切片**（宽重构走 **Expand–Contract**）拆解任务，只锁死文件边界、跨任务 `Interfaces`、`Review Focus` 与遵守**好测试四铁律 + Mutation Check** 的真实断言，把具体函数体留给执行者。
 - **防批准后顺手越界狂写代码**：两个技能各有 `<HARD-GATE>`——Spec 获批即停、Plan 获批并写入执行协议即停，绝不越界抢跑。
 
 ---
@@ -32,11 +32,11 @@
   └─► 非琐碎工程变更
         │
         ▼
-  [阶段 1: /ask-spec] 事实接地 ─► 单步追问 ─► 方案比选 ─► (完整工程) Builder Check 盲审
+  [阶段 1: /ask-spec] 事实接地 ─► 决策树前沿追问 ─► 深度方案比选 ─► (完整工程) Builder Check
         │
-        ▼ 审批锁定 docs/specs/YYYY-MM-DD-<topic>-design.md (状态: 已批准)
+        ▼ 审批锁定 docs/specs/YYYY-MM-DD-<topic>-design.md (状态: 已批准 + Testing Seams)
         │
-  [阶段 2: /ask-spec-plan] 二次接地 ─► 文件映射 ─► Interfaces + TDD ─► 六维自审
+  [阶段 2: /ask-spec-plan] 二次接地 ─► 垂直切片 / Expand–Contract ─► Interfaces + 好测试 ─► 六维自审 + Mutation Check
         │
         ▼ 审批锁定 docs/plans/YYYY-MM-DD-<feature-name>.md (状态: 已批准 + Execution Mode)
         │
@@ -115,5 +115,5 @@ npx skills update   # 拉取最新更新
 
 ## 致谢与贡献
 
-- 流程思想灵感源自 [superpowers](https://github.com/obra/superpowers)（`brainstorming` 与 `writing-plans`）。
+- 流程思想融合并致敬 [superpowers](https://github.com/obra/superpowers)（`brainstorming`、`writing-plans` 与 `writing-good-tests`）与 [mattpocock/skills](https://github.com/mattpocock/skills)（`grilling`、`to-spec`、`to-tickets`、`codebase-design`、`tdd` 与 `writing-for-agents`）。
 - 欢迎提交 Issue 或 PR，修改文档时请保持跨文档门禁、模板与术语口径一致。

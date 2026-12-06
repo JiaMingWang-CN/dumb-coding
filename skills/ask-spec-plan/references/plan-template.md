@@ -6,7 +6,7 @@
 
 ## 1. 实施计划（Plan）标准文档模板
 
-每份实施计划必须以如下标准头部开篇，随后按顺序排列自包含的增量任务（`Task 1` .. `Task N`）：
+每份实施计划必须以如下标准头部开篇，随后按依赖顺序排列自包含的增量任务（`Task 1` .. `Task N`）：
 
 > **门禁状态契约**：初稿落盘时状态填为 `待批准（YYYY-MM-DD）`，`Execution Mode` 填为 `待批准时由用户选定`；仅在用户批准 Plan 并选定执行模式后，**一次性**更新为 `已批准（YYYY-MM-DD）` 并写入对应的执行与终审协议，此后整个执行期 Plan 原文保持只读。
 
@@ -15,11 +15,11 @@
 
 - **状态**：待批准（YYYY-MM-DD） | 已批准（YYYY-MM-DD）
 
-> **致执行代理 / 工程师（For Agentic Workers）**：**本 Plan 为只读蓝图，请使用宿主原生任务列表追踪推进，严禁回写修改本文档。** 请严格按任务编号顺序与下方 `Execution Mode` 协议实施。每个任务均隐式包含 `Global Constraints`；相邻任务仅通过各自 `Interfaces` 块声明的精确名称与类型契约衔接；若某步实际输出与 `Expected` 不符，必须停下排障修复后再继续。
+> **致执行代理 / 工程师（For Agentic Workers）**：**本 Plan 为只读蓝图，请使用宿主原生任务列表追踪推进，严禁回写修改本文档。** 请严格按任务依赖顺序与下方 `Execution Mode` 协议实施。每个任务均隐式包含 `Global Constraints`；相邻任务仅通过各自 `Interfaces` 块声明的精确名称与类型契约衔接；若某步实际输出与 `Expected` 不符，必须停下排障修复后再继续。
 
 **Goal:** [一句话精准定义本计划交付什么可验证的工程能力]
 
-**Architecture:** [2–3 句话概述核心模块划分、数据/控制流向与关键技术路径]
+**Architecture:** [2–3 句话概述核心模块划分、数据/控制流向、公共测试接缝与关键技术路径]
 
 **Tech Stack:** [涉及的语言、运行时版本、核心库与测试/构建工具]
 
@@ -48,7 +48,9 @@
 
 ---
 
-### Task 1: [最小可独立测试与审查的组件/能力名称]
+### Task 1: [最小可独立验证的垂直切片 / 先置重构 / Expand–Contract 批次名称]
+
+**Depends On:** None（或 `Task 1, Task 2`）
 
 **Files:**
 - Create: `src/exact/path/to/new-module.ts`
@@ -63,7 +65,9 @@
     - `export interface ParseInput { readonly raw: string; readonly maxBytes?: number }`
     - `export function parseRecord(input: ParseInput): ParsedRecord`（超限时抛出 `ERR_RECORD_TOO_LARGE`）
 
-- **Step 1: 编写覆盖核心契约与 Review Focus 边界的失败测试**
+- **Step 1: 在公共接缝上编写覆盖核心契约与 Review Focus 边界的失败测试**
+
+[遵循好测试四铁律：每条测试命名它抓的 Bug、使用手工独立推导的字面量预期、在 Spec 锁定的公共接缝测真实行为且不对 Mock 本身做断言，并通过变异自检。]
 
 Create `tests/unit/exact-module.test.ts`:
 ```ts
@@ -104,7 +108,7 @@ git commit -m "feat(module): add bounded record parser"
 
 ## 2. 出口门禁审阅与执行方式交接话术
 
-完成六维自审并保存计划后，在正文中给出计划文件链接与你推荐的执行方式，并通过结构化提问工具（`ask_question` / `AskUserQuestion`）请求用户审阅批准：
+完成六维自审并保存计划后，在正文中给出计划文件链接与你推荐的执行方式，并通过结构化提问工具（`ask_question` / `AskUserQuestion`；无该工具时以清晰选项等待确认）请求用户审阅批准：
 
 ### 场景 A：用户尚未预先指定后续执行方式
 在消息中清晰说明：
